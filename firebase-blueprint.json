@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account identification profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email"]
+    },
+    "CultivatorDocument": {
+      "title": "CultivatorDocument",
+      "description": "Full persistent cloud save for Xianxia Cultivator and Providence state",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "gender": { "type": "string" },
+        "characterData": { "type": "string" },
+        "providenceData": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "characterData"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user profile collection"
+    },
+    "/cultivators/{cultivatorId}": {
+      "schema": "CultivatorDocument",
+      "description": "Cultivator cloud save records indexed by cultivatorId with userId ownership"
+    }
+  }
+}

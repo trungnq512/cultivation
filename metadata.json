@@ -1,0 +1,6 @@
+{
+  "name": "CharacterForge Studio - AI Character Creator (PerfectPixel + ComfyUI VNCCS)",
+  "description": "Unified standalone AI character creation platform integrating PerfectPixel Studio for 8-direction sprite appearance overview and ComfyUI VNCCS for high-fidelity portrait detail and emotion synthesis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

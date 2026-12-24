@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId)
+        && request.resource.data.keys().hasAll(['id', 'email'])
+        && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && request.resource.data.id == existing().id;
+      allow delete: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+    }
+
+    // Cultivators Cloud Save
+    match /cultivators/{cultivatorId} {
+      allow get: if isSignedIn() && isValidId(cultivatorId) && (
+        cultivatorId == request.auth.uid || 
+        resource == null || 
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isSignedIn() && resource != null && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(cultivatorId)
+        && request.resource.data.keys().hasAll(['id', 'userId', 'characterData'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.id == cultivatorId;
+      allow update: if isSignedIn() && isValidId(cultivatorId)
+        && (cultivatorId == request.auth.uid || (resource != null && resource.data.userId == request.auth.uid))
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.id == cultivatorId;
+      allow delete: if isSignedIn() && isValidId(cultivatorId) && (
+        cultivatorId == request.auth.uid || 
+        resource == null || 
+        resource.data.userId == request.auth.uid
+      );
+    }
+  }
+}
