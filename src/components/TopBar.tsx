@@ -18,12 +18,16 @@ import {
   LogIn,
   ChevronDown,
   Globe,
-  Check
+  Check,
+  Lock,
+  Moon,
+  Compass,
+  Clock
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { AppLanguage } from '../types/cultivation';
 
-export type WorldLocation = 'WORLD_MAP' | 'DONGFU' | 'EXPEDITION' | 'SECT';
+export type WorldLocation = 'WORLD_MAP' | 'DONGFU' | 'EXPEDITION' | 'SECT' | 'IDLE' | 'JOURNEY';
 
 interface TopBarProps {
   currentLocation: WorldLocation;
@@ -43,17 +47,22 @@ interface TopBarProps {
   availableRolls: number;
   hasWorldAccess: boolean;
   hasCharacter: boolean;
+  canRerollDestiny?: boolean;
   onOpenShop: () => void;
   onOpenDestinyRoll: () => void;
   onCreateNewCharacter: () => void;
   onDeleteCharacter: () => void;
+  isRepentanceLocked?: boolean;
+  nextAutoSaveMs?: number;
 }
 
 const LOCATION_LABELS: Record<WorldLocation, Record<AppLanguage, string>> = {
   WORLD_MAP: { vi: 'Thế Giới Tu Tiên', en: 'Cultivation World', de: 'Kultivierungswelt' },
   DONGFU: { vi: 'Động Phủ', en: 'Cave Abode', de: 'Höhlenresidenz' },
-  EXPEDITION: { vi: 'Bí Cảnh Thám Hiểm', en: 'Secret Realm', de: 'Geheimes Reich' },
-  SECT: { vi: 'Tông Môn & Phường Thị', en: 'Sect & Market', de: 'Sekte & Markt' }
+  EXPEDITION: { vi: 'Ngoại Vực', en: 'Outer Realm', de: 'Äußeres Reich' },
+  SECT: { vi: 'Tông Môn & Phường Thị', en: 'Sect & Market', de: 'Sekte & Markt' },
+  IDLE: { vi: 'Bế Quan Tĩnh Tu', en: 'Secluded Idle', de: 'Abgeschiedener Ruhemodus' },
+  JOURNEY: { vi: 'Du Hành Tinh Hải', en: 'Cultivation Journey', de: 'Kultivierungsreise' }
 };
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -74,16 +83,28 @@ export const TopBar: React.FC<TopBarProps> = ({
   availableRolls,
   hasWorldAccess,
   hasCharacter,
+  canRerollDestiny = true,
   onOpenShop,
   onOpenDestinyRoll,
   onCreateNewCharacter,
-  onDeleteCharacter
+  onDeleteCharacter,
+  isRepentanceLocked = false,
+  nextAutoSaveMs
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const formatCountdown = (ms?: number) => {
+    if (typeof ms !== 'number' || ms <= 0) return '30:00';
+    const totalSec = Math.ceil(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   const labels = {
     backToMap: language === 'vi' ? 'Bản Đồ' : language === 'de' ? 'Karte' : 'World Map',
     destiny: language === 'vi' ? 'Thiên Mệnh' : language === 'de' ? 'Schicksal' : 'Destiny',
+    destinyLocked: language === 'vi' ? 'Thiên Mệnh Đã Định' : language === 'de' ? 'Schicksal besiegelt' : 'Destiny Sealed',
     shop: language === 'vi' ? 'Kỳ Trân Các' : language === 'de' ? 'Schatzhaus' : 'Shop',
     save: language === 'vi' ? 'Lưu Đám Mây' : language === 'de' ? 'Cloud speichern' : 'Cloud Save',
     load: language === 'vi' ? 'Tải Đám Mây' : language === 'de' ? 'Cloud laden' : 'Cloud Load',
@@ -92,7 +113,9 @@ export const TopBar: React.FC<TopBarProps> = ({
     deleteChar: language === 'vi' ? 'Xóa Nhân Vật' : language === 'de' ? 'Charakter löschen' : 'Delete Character',
     signOut: language === 'vi' ? 'Đăng Xuất' : language === 'de' ? 'Abmelden' : 'Sign Out',
     signIn: language === 'vi' ? 'Đăng Nhập' : language === 'de' ? 'Anmelden' : 'Sign In',
-    unlocked: language === 'vi' ? 'Đã mở thông hành' : language === 'de' ? 'Zugang frei' : 'Pass Active'
+    unlocked: language === 'vi' ? 'Đã mở thông hành' : language === 'de' ? 'Zugang frei' : 'Pass Active',
+    cultivatorFallback: language === 'vi' ? 'Đạo Hữu' : language === 'de' ? 'Kultivierer' : 'Cultivator',
+    autoSaveIn: language === 'vi' ? 'Tự động lưu sau' : language === 'de' ? 'Auto-Speichern in' : 'Auto-save in'
   };
 
   const LocationIcon =
@@ -102,17 +125,22 @@ export const TopBar: React.FC<TopBarProps> = ({
       ? Swords
       : currentLocation === 'SECT'
       ? Landmark
+      : currentLocation === 'IDLE'
+      ? Moon
+      : currentLocation === 'JOURNEY'
+      ? Compass
       : Map;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#070f18]/95 border-b border-amber-500/20 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full bg-[#070f18]/95 border-b border-amber-500/20 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Left: Brand + Return to Map */}
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
+            disabled={isRepentanceLocked}
             onClick={onGoToMap}
-            className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
+            className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/30 to-cyan-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-lg shadow-amber-900/20 group-hover:border-amber-400 transition-colors">
               <LocationIcon className="w-4 h-4" />
@@ -130,8 +158,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           {currentLocation !== 'WORLD_MAP' && (
             <button
               type="button"
+              disabled={isRepentanceLocked}
               onClick={onGoToMap}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition-colors cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Map className="w-3.5 h-3.5 text-amber-400" />
               <span>{labels.backToMap}</span>
@@ -146,11 +175,22 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 type="button"
                 onClick={onOpenDestinyRoll}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-200 text-xs font-semibold transition-colors cursor-pointer"
-                title={labels.destiny}
+                disabled={isRepentanceLocked || !canRerollDestiny}
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                  !isRepentanceLocked && canRerollDestiny
+                    ? 'bg-purple-500/15 hover:bg-purple-500/25 border-purple-500/40 text-purple-200 cursor-pointer'
+                    : 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed opacity-50'
+                }`}
+                title={canRerollDestiny ? labels.destiny : labels.destinyLocked}
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-300" />
-                <span className="hidden md:inline">{labels.destiny}</span>
+                {canRerollDestiny ? (
+                  <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5 text-slate-500" />
+                )}
+                <span className="hidden md:inline">
+                  {canRerollDestiny ? labels.destiny : labels.destinyLocked}
+                </span>
                 <span className="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 font-mono text-[10px] leading-none">
                   {availableRolls}
                 </span>
@@ -158,8 +198,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
               <button
                 type="button"
+                disabled={isRepentanceLocked}
                 onClick={onOpenShop}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 title={labels.shop}
               >
                 <Store className="w-3.5 h-3.5 text-amber-300" />
@@ -177,8 +218,9 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 key={lang}
                 type="button"
+                disabled={isRepentanceLocked}
                 onClick={() => onChangeLanguage(lang)}
-                className={`px-2 py-1 rounded-md uppercase transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-md uppercase transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                   language === lang
                     ? 'bg-amber-500/25 text-amber-200'
                     : 'text-slate-400 hover:text-slate-200'
@@ -192,8 +234,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           {/* Sound Toggle */}
           <button
             type="button"
+            disabled={isRepentanceLocked}
             onClick={onToggleSound}
-            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={soundEnabled ? 'Mute' : 'Unmute'}
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
@@ -205,7 +248,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={onCloudSave}
               disabled={isCloudSaving}
-              className="hidden sm:flex items-center gap-1 p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-cyan-300 transition-colors cursor-pointer disabled:opacity-50"
+              className="hidden sm:flex items-center gap-1 p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-cyan-300 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               title={labels.save}
             >
               {isCloudSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CloudUpload className="w-3.5 h-3.5" />}
@@ -244,7 +287,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <div className="absolute right-0 mt-2 w-60 z-50 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden py-1.5">
                     <div className="px-3.5 py-2 border-b border-slate-800">
                       <div className="text-xs font-semibold text-slate-100 truncate">
-                        {currentUser.displayName || 'Đạo Hữu'}
+                        {currentUser.displayName || labels.cultivatorFallback}
                       </div>
                       <div className="text-[11px] text-slate-400 truncate">
                         {currentUser.email}
@@ -253,6 +296,15 @@ export const TopBar: React.FC<TopBarProps> = ({
                         <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-emerald-300">
                           <Check className="w-3 h-3" />
                           <span>{labels.unlocked}</span>
+                        </div>
+                      )}
+                      {hasCharacter && typeof nextAutoSaveMs === 'number' && (
+                        <div className="mt-1.5 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono tabular-nums text-slate-400">
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-cyan-400" />
+                            {labels.autoSaveIn}
+                          </span>
+                          <span className="text-cyan-300 font-semibold">{formatCountdown(nextAutoSaveMs)}</span>
                         </div>
                       )}
                     </div>
@@ -267,8 +319,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                           <button
                             key={lang}
                             type="button"
+                            disabled={isRepentanceLocked}
                             onClick={() => onChangeLanguage(lang)}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase disabled:opacity-40 disabled:cursor-not-allowed ${
                               language === lang ? 'bg-amber-500/30 text-amber-200' : 'text-slate-400'
                             }`}
                           >
@@ -287,7 +340,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                             onCloudSave();
                           }}
                           disabled={isCloudSaving}
-                          className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                          className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <CloudUpload className="w-3.5 h-3.5 text-cyan-400" />
                           <span>{labels.save}</span>
@@ -299,7 +352,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                             onCloudLoad();
                           }}
                           disabled={isCloudLoading}
-                          className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                          className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <CloudDownload className="w-3.5 h-3.5 text-emerald-400" />
                           <span>{labels.load}</span>
@@ -310,11 +363,12 @@ export const TopBar: React.FC<TopBarProps> = ({
                     <div className="py-1 border-b border-slate-800">
                       <button
                         type="button"
+                        disabled={isRepentanceLocked}
                         onClick={() => {
                           setMenuOpen(false);
                           onCreateNewCharacter();
                         }}
-                        className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <UserPlus className="w-3.5 h-3.5 text-amber-400" />
                         <span>{labels.newChar}</span>
@@ -323,22 +377,24 @@ export const TopBar: React.FC<TopBarProps> = ({
                         <>
                           <button
                             type="button"
+                            disabled={isRepentanceLocked}
                             onClick={() => {
                               setMenuOpen(false);
                               onResetSave();
                             }}
-                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-amber-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-amber-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                             <span>{labels.reset}</span>
                           </button>
                           <button
                             type="button"
+                            disabled={isRepentanceLocked}
                             onClick={() => {
                               setMenuOpen(false);
                               onDeleteCharacter();
                             }}
-                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-rose-300 hover:bg-rose-950/50 transition-colors cursor-pointer"
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-rose-300 hover:bg-rose-950/50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                             <span>{labels.deleteChar}</span>

@@ -122,4 +122,6 @@ export interface CharacterPhysiqueState {
   synergyScore: number;
   conflictPenalty: number;
   isDomainActive?: boolean;
+  domainCooldownUntil?: number;
+  domainActiveUntil?: number;
 }

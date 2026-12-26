@@ -14,6 +14,18 @@ export interface DestinyTrait {
   illusionResistancePercent?: number;
 }
 
+export interface DestinySoulAffinity {
+  canAwakenSoul: boolean;
+  soulExpMultiplier: number;
+  traitId?: string;
+  traitNameVi: string;
+  traitNameEn: string;
+  traitNameDe: string;
+  reasonVi?: string;
+  reasonEn?: string;
+  reasonDe?: string;
+}
+
 export interface CharacterDestiny {
   physiqueId: string;
   physiqueName: string;
@@ -45,6 +57,7 @@ export interface CharacterDestiny {
   bloodline: DestinyTrait;
   daoBone: DestinyTrait;
   soulAptitude: DestinyTrait;
+  soulAffinity?: DestinySoulAffinity;
   startingArtifact?: {
     id: string;
     name: string;

@@ -2,6 +2,60 @@
 
 All notable changes to the Overmortal Xianxia Cultivation application are documented in this file.
 
+## [ver 01.0.0] - 2026-12-26 (Tổng Hợp Toàn Bộ Phiên Làm Việc)
+
+### Added
+- **Lục Đại Thuộc Tính & 18 Nguyên Tố Tu Tiên (`src/features/stats/types.ts`, `src/features/stats/elements.ts`, `src/features/stats/entity-stats.ts`, `src/components/EntityStatInspectModal.tsx`)**:
+  - Thiết lập 6 chỉ số gốc (**Tinh Thần Lực**, **Phản Ứng Thần Kinh**, **Cường Độ Tế Bào**, **Khí Hải**, **Thông Tuệ**, **May Mắn**) dẫn xuất đầy đủ chỉ số phụ về công/thủ, xuyên kháng, sinh lực/chân nguyên, bạo kích, tốc độ, né tránh, phản đòn, kháng thiên kiếp, rơi đồ, tu luyện, ngộ đạo, luyện đan/rèn khí và linh thú.
+  - Bổ sung hệ thống **18 nguyên tố Tu Tiên**:
+    - 7 nguyên tố cơ bản: **Hỏa, Thủy, Thổ, Phong, Lôi, Âm, Dương**.
+    - 11 nguyên tố dung hợp / cao cấp: **Mộc** (Thổ + Thủy), **Băng / Hàn** (Thủy + Phong), **Dung / Dung Nham** (Hỏa + Thổ), **Phí / Hơi Nóng** (Hỏa + Thủy), **Chước / Chước Nhiệt** (Hỏa + Phong), **Lam / Lôi Thủy** (Thủy + Lôi), **Bộc / Bộc Liệt** (Thổ + Lôi), **Từ / Từ Lực** (Phong + Thổ), **Viêm / Chân Hỏa** (Hỏa bậc cao), **Trần / Trần Độn** (Hỏa + Thổ + Phong), **Âm Dương** (Âm + Dương).
+  - Bổ sung hộp thoại soi chi tiết bảng chỉ số (`EntityStatInspectModal.tsx`) dùng chung cho nhân vật, linh thú, yêu thú, NPC tông môn và thực thể du ngoạn.
+- **Cân Bằng Hấp Thụ Linh Khí & Đường Cong Mỏi Vận Khí Chu Thiên (`src/features/cultivation/breath-balance.ts`)**:
+  - Giảm **60%** tốc độ hấp thụ linh khí bị động (`0.40x`) đồng bộ trên Động Phủ, Bản Đồ, Offline và Bế Quan.
+  - Thêm cơ chế giảm dần hiệu suất khi nhấp liên tục **Vận Khí Chu Thiên** (`10 → 50% | 50 → 25% | 100 → 12.5% | 150 → 6.25% | 200 → 3.125% | 500 → 1.5625% | 1000 → 0.78125% | 5000 → 0%`), tự động hồi lại **100%** sau **10 giây** ngưng nhấp.
+- **Lĩnh Ngộ Công Pháp Từng Tầng & Giới Hạn Theo Lõi (`src/features/techniques/techniqueSystem.ts`, `src/features/techniques/techniqueQuizBank.ts`, `src/components/TechniqueLayerQuizModal.tsx`, `src/components/TechniqueForgetModal.tsx`)**:
+  - Mỗi tầng công pháp phải tham ngộ riêng biệt qua ngân hàng câu hỏi động theo **Hệ, Loại và Tầng** công pháp (phản hồi tức thì).
+  - Trả lời sai bị tạm chờ **10 giây** và mất **25% Đạo Điểm** của lượt tham ngộ đó.
+  - Giới hạn số công pháp học được theo cảnh giới của **từng lõi riêng biệt** (Pháp / Thể / Khí / Hồn): công thức `2 + majorIndex` ô (tối đa **9 ô/lõi** ở cảnh giới cao nhất); lõi đang khóa không mở thêm ô mới.
+  - Bổ sung hộp thoại chọn bỏ công pháp cũ (`TechniqueForgetModal.tsx`) — xóa vĩnh viễn không hoàn lại tài nguyên khi muốn học công pháp mới lúc đã đầy ô.
+- **Đan Dược Tư Chất 5 Bậc & Quy Đổi Lượt Roll Thiên Mệnh (`src/features/providence/aptitudeSystem.ts`)**:
+  - Ra mắt 5 bậc đan dược tăng tiến độ Tư Chất theo phần trăm: **Tẩy Tủy Lộ (+2%)**, **Khải Linh Đan (+4%)**, **Ngộ Căn Đan (+6%)**, **Tố Thể Tiên Đan (+8%)**, **Hỗn Độn Đạo Quả Đan (+10%)**; tích đủ **100%** tăng **+1 điểm Tư Chất**, trần tối đa **+5 điểm (500%)** (vẫn cho giữ đan dư trong túi nhưng chặn ăn vượt trần).
+  - **Quy đổi 1 lần lượt roll Thiên Mệnh còn lại** ngay khi Thiên Mệnh bị khóa (đã bắt đầu tu luyện) thành vũ khí khởi đầu 6 bậc:
+    - `> 100 lượt`: **Tiên Phẩm** — Hồng Mông Khai Thiên Kiếm
+    - `81–100 lượt`: **Thiên Phẩm** — Cửu Tiêu Thiên Lôi Kiếm
+    - `61–80 lượt`: **Địa Phẩm** — Trấn Nhạc Huyền Trọng Kiếm
+    - `41–60 lượt`: **Huyền Phẩm** — Thanh Sương Huyền Thiết Kiếm
+    - `21–40 lượt`: **Hoàng Phẩm** — Kim Phong Trường Kiếm
+    - `1–20 lượt`: **Phàm Phẩm** — Tinh Cương Nhập Môn Kiếm
+  - Bổ sung nguồn nhận/mua đan Tư Chất ở **Kỳ Trân Các**, **Phường Thị** và rơi tại **Du Ngoạn** thay thế lượt roll cũ sau khi đã khóa.
+- **Hệ Thống Phẩm Cấp Thống Nhất 6 Bậc × 4 Tiểu Phẩm (`src/features/stats/qualitySystem.ts`)**:
+  - Chuẩn hóa toàn bộ đan dược, bản vẽ, vũ khí, trang bị, linh chủng, bí tịch và công pháp (trừ cảnh giới và cấp bậc yêu thú) theo 6 đại phẩm: **Phàm → Hoàng → Huyền → Địa → Thiên → Tiên**, mỗi bậc kèm 4 tiểu phẩm **Hạ · Trung · Thượng · Cực**.
+  - Hỗ trợ quy đổi tương thích ngược từ hệ phẩm cấp 5 bậc cũ và 9 bậc công pháp cũ; đồng bộ màu sắc, nhãn phẩm cấp và giá bán lại trên `ItemArtwork.tsx`, `DongfuProfile.tsx`, `SectMarketplace.tsx`, `pavilionCatalog.ts` và `techniqueSystem.ts`.
+- **Tàng Kinh Các & Tái Thiết Kế Tàng Bảo Các (`src/features/sects/scripturePavilion.ts`, `src/components/ScripturePavilion.tsx`, `src/components/SectMarketplace.tsx`)**:
+  - Chia **Tàng Bảo Các** thành 2 khu vực rõ ràng: **Tàng Kinh Các** (mặc định mở) và **Tàng Bảo Các (Vật Phẩm)**.
+  - **Số tầng động 2–6 tầng** tùy bậc tông môn (mỗi tầng ứng 1 đại phẩm từ Phàm đến Tiên); mỗi tầng yêu cầu **Thân phận đệ tử + Tư chất + Cảnh giới cao nhất** và hiển thị rõ điều kiện còn thiếu.
+  - **Công pháp hấp thụ khí huyết cho đệ tử mới**: miễn phí **1 lần mỗi khi gia nhập tông môn mới** (`sectJoinInstanceId`), hoạt động theo nguyên tắc công pháp hô hấp kích hoạt hấp thụ linh khí; đa dạng nguyên tố mở rộng theo bậc tông môn, có gắn nhãn **Đề xuất** và **tự động ẩn ngay** sau khi nhận.
+  - **Thư viện công pháp tông môn phân loại 4 nhóm**: **Công Kích**, **Phòng Ngự**, **Thân Pháp**, **Hỗ Trợ**; nhận bằng Điểm Cống Hiến + thân phận (có kiểm tra giới hạn ô theo lõi). Sau khi nhận sẽ hiện nhãn **Đã nhận** và vô hiệu hóa nút nhận.
+  - **Cống hiến công pháp cá nhân**: chọn công pháp đã học để cống hiến (xóa vĩnh viễn khỏi bản thân kèm hộp thoại xác nhận và xem trước phần thưởng), đưa công pháp hiển thị trực tiếp bên trong Tàng Kinh Các và nhận **Điểm Cống Hiến + Linh Thạch + Uy Vọng tông môn**.
+
+### Changed
+- **Điểm Danh Hằng Ngày (`App.tsx`)**: Trước khi khóa Thiên Mệnh nhận **5 lượt quay Thiên Mệnh miễn phí/ngày**; sau khi khóa chuyển sang nhận **1 Tẩy Tủy Lộ (+2% Tư Chất)/ngày**.
+- **Kỳ Trân Các (`PaymentShopModal.tsx`)**: Trước khi khóa Thiên Mệnh bán lượt roll Thiên Mệnh; sau khi khóa chuyển sang bán **gói đan Tư Chất** và hiển thị tiến độ cộng thêm (`+X/5 · Y/500%`).
+- **Gia Nhập Tông Môn (`App.tsx`)**: Cấp mã đợt gia nhập mới (`sectJoinInstanceId`) thay vì tự tặng bí tịch hô hấp sẵn, chuyển luồng chọn công pháp hấp thụ khí huyết vào trực tiếp trong Tàng Kinh Các.
+- **Động Phủ & Vật Phẩm (`DongfuProfile.tsx`, `ItemArtwork.tsx`, `pavilionCatalog.ts`)**: Tinh gọn giao diện Động Phủ, loại bỏ mô tả phẩm cấp kiểu cũ (Thường / Không Phổ Thông / Hiếm / Sử Thi / Truyền Thuyết) và chấm trang trí góc trên khung vật phẩm, đồng bộ nhãn phẩm cấp 6×4 và giá bán thống nhất.
+- **Ngôn Ngữ & Bản Địa Hóa**: Đầy đủ tiếng Việt (`vi`), tiếng Anh (`en`) và tiếng Đức (`de`) cho toàn bộ tính năng mới, đảm bảo sạch hoàn toàn ký tự Hán tự trong phần cập nhật.
+
+### Removed
+- Xóa toàn bộ phần thưởng cộng lượt roll Thiên Mệnh sau khi nhân vật đã khóa Thiên Mệnh.
+- Loại bỏ việc tự động phát bí tịch hô hấp cố định khi gia nhập tông môn để đệ tử tự chọn trong Tàng Kinh Các.
+
+### Fixed
+- Khắc phục lỗi kiểu dữ liệu `unknown` khi duyệt danh sách lõi trong luồng điểm danh hằng ngày (`App.tsx`).
+- Sửa lỗi tham chiếu thuộc tính `minRealmRequired` không tồn tại trên bản đồ du ngoạn (`journeyData.ts` → `minHighestMajor`).
+- Sửa lỗi khai báo thuộc tính vật phẩm khi tạo vũ khí khởi đầu quy đổi từ lượt roll (`aptitudeSystem.ts`: `bonus` → `stats`, bổ sung `weaponKind: 'SWORD'`).
+- Sửa các lỗi TypeScript trong luồng Tàng Kinh Các: bổ sung import kiểu `Technique`, đồng bộ chữ ký hàm `getCoreTechniqueSlotsStatus` và trường `.capacity`, sửa cách suy luận nguyên tố đề xuất từ thông tin linh căn thay vì trường `.element` không tồn tại.
+
 ## [1.1.2] - 2026-10-06 (Fix Runtime TypeError on awakeningStages & LPC Catalog Lookups +0.0.1)
 
 ### Fixed

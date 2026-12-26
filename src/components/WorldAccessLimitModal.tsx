@@ -10,6 +10,7 @@ interface WorldAccessLimitModalProps {
   language?: AppLanguage;
   attemptedLocationName?: string;
   dailyFreeRollsRemaining?: number;
+  isDestinyLocked?: boolean;
 }
 
 export const WorldAccessLimitModal: React.FC<WorldAccessLimitModalProps> = ({
@@ -19,7 +20,8 @@ export const WorldAccessLimitModal: React.FC<WorldAccessLimitModalProps> = ({
   onGoToDongfu,
   language = 'vi',
   attemptedLocationName = '',
-  dailyFreeRollsRemaining = 0
+  dailyFreeRollsRemaining = 0,
+  isDestinyLocked = false
 }) => {
   if (!isOpen) return null;
 
@@ -50,7 +52,11 @@ export const WorldAccessLimitModal: React.FC<WorldAccessLimitModalProps> = ({
         </div>
 
         <p className="text-xs text-slate-300 leading-relaxed">
-          {language === 'vi'
+          {isDestinyLocked
+            ? language === 'vi'
+              ? 'Khu vực thượng cổ này yêu cầu Thiên Đạo Lệnh. Đạo hữu có thể mở khóa miễn phí (bản thử nghiệm) tại Kỳ Trân Các hoặc quay về Động Phủ tu luyện.'
+              : 'This sanctum requires a World Access Pass. You can unlock it for free (demo) in the Treasure Pavilion or return to your Dongfu.'
+            : language === 'vi'
             ? `Khu vực thượng cổ này yêu cầu Thiên Đạo Lệnh. Đạo hữu có thể mở khóa miễn phí (bản thử nghiệm) tại Kỳ Trân Các hoặc quay về Động Phủ tu luyện. Lượt Thiên Mệnh hiện có: ${dailyFreeRollsRemaining}.`
             : `This sanctum requires a World Access Pass. You can unlock it using the free test pack in the Shop or return to your Dongfu. Available destiny rolls: ${dailyFreeRollsRemaining}.`}
         </p>

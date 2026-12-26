@@ -35,8 +35,8 @@ const COPY: Record<AppLanguage, {
     cloudNote: 'Mỗi tài khoản lưu trữ 1 nhân vật chính trên Cloud Firestore.',
     features: [
       { title: 'Đồng Bộ Đám Mây', detail: 'Tự động lưu tu vi, công pháp và ngoại hình nhân vật.' },
-      { title: 'Khởi Tạo LPC', detail: 'Tùy biến diện mạo, trang phục và pháp khí chi tiết.' },
-      { title: 'Tu Lộ Tự Do', detail: 'Lựa chọn Pháp Tu, Thể Tu, Hồn Tu hoặc Kiếm Tu.' }
+      { title: 'Tạo Nhân Vật', detail: 'Tùy biến diện mạo, kiểu tóc và trang phục sống động.' },
+      { title: 'Tu Lộ Tự Do', detail: 'Lựa chọn Pháp Tu, Thể Tu, Hồn Tu hoặc Khí Tu.' }
     ],
     errClosed: 'Cửa sổ đăng nhập đã bị đóng trước khi hoàn tất. Vui lòng thử lại.',
     errBlocked: 'Trình duyệt đã chặn cửa sổ bật lên (popup). Hãy cho phép popup cho trang này rồi thử lại.',
@@ -53,8 +53,8 @@ const COPY: Record<AppLanguage, {
     cloudNote: 'Each Google account stores 1 active cultivator on Cloud Firestore.',
     features: [
       { title: 'Cloud Save Sync', detail: 'Automatically saves realms, techniques, and appearance.' },
-      { title: 'LPC Customization', detail: 'Customize face, hair, outfits, and gear visually.' },
-      { title: 'Choose Your Path', detail: 'Train in Magicka, Body, Soul, or Sword cultivation.' }
+      { title: 'Character Creator', detail: 'Customize face, hair, and outfits with live animations.' },
+      { title: 'Choose Your Path', detail: 'Train in Magicka, Body, Soul, or Artifact cultivation.' }
     ],
     errClosed: 'The sign-in window was closed before completing. Please try again.',
     errBlocked: 'Popup was blocked by your browser. Please allow popups for this site and retry.',
@@ -71,7 +71,7 @@ const COPY: Record<AppLanguage, {
     cloudNote: 'Jedes Konto speichert 1 aktiven Kultivator in Cloud Firestore.',
     features: [
       { title: 'Cloud-Speicherung', detail: 'Synchronisiert Reiche, Techniken und Aussehen.' },
-      { title: 'LPC-Charaktereditor', detail: 'Passe Gesicht, Haare, Kleidung und Ausrüstung an.' },
+      { title: 'Charaktereditor', detail: 'Passe Gesicht, Haare und Kleidung animiert an.' },
       { title: 'Freier Pfad', detail: 'Wähle Magicka, Körper, Seele oder Schwert.' }
     ],
     errClosed: 'Das Anmeldefenster wurde vorher geschlossen. Bitte versuche es erneut.',
